@@ -26,6 +26,52 @@
         <script src="js/main.js"></script>
 
         <script src="js/vendor/modernizr-2.8.3.min.js"></script>
+
+
+        <!-- Parse.ly JS dynamic pageview tracker -->
+        <script>
+            window.PARSELY = window.PARSELY || {
+                onload: function() {
+                    var lastUrl = location.href;
+
+                    function filterFromHash() {
+                        var m = location.hash.match(/filter=\.?([\w-]+)/);
+                        var name = m ? m[1].toLowerCase() : "project";
+                        return name === "project" ? null : name;
+                    }
+
+                    window.addEventListener("hashchange", function() {
+                        var name = filterFromHash();
+                        var url = location.origin + (name ? "/" + name : "/");
+                        var ref = PARSELY.lastRequest ? PARSELY.lastRequest.url : location.origin + "/";
+                        if (url === ref) {
+                            return;
+                        }
+
+                        var label = name && name.charAt(0).toUpperCase() + name.slice(1);
+                        document.title = (label ? label : "Portfolio") + " | Will Burgess"
+                        PARSELY.beacon.trackPageView({ url: url, urlref: lastUrl, js: 1});
+                    });
+
+                    $(document).on("click", "a.fil", function() {
+                        // data-filter is ".parsely", ".plotly", ".ffunction"
+                        // ".autodesk", ".undergrad", ".resume"
+                        var name = ($(this).data("filter") || "").replace(/^\./, "");
+                        var url = location.origin + (name && name !== "project" ? "/" + name : "") + "/";
+                        if (url === lastUrl) {
+                            return;
+                        }
+
+                        PARSELY.beacon.trackPageView({ url: url, urlref: lastUrl, js: 1});
+                        lastUrl = url;
+                    });
+                
+
+            };
+        </script>
+
+        <!-- Parse.ly JS CDN bundle -->
+        <script id="parsely-cfg" src="//cdn.parsely.com/keys/wbrgss.com/p.js" async defer></script>
     </head>
     <body>
         <!--[if lt IE 8]>
